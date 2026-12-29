@@ -1,37 +1,26 @@
-import { useEffect } from "react";
-import "./WorkFilter.css";
+import moods from "@/assets/data/features.json";
 
-type FilterKey = "Upbeat" | "Ambient" | "Anxious" | "Inspiring";
+export type FilterKey = keyof typeof moods;
 
 interface WorkFilterProps {
+	value?: FilterKey;
 	onFilterChange: (filter: FilterKey) => void;
 }
 
-const WorkFilter = ({ onFilterChange }: WorkFilterProps) => {
-	useEffect(() => {
-		const linkWork = document.querySelectorAll(".work__item");
-
-		function activeWork(this: HTMLElement) {
-			linkWork.forEach((l) => l.classList.remove("active-work"));
-			this.classList.add("active-work");
-			onFilterChange(this.innerText as FilterKey);
-		}
-
-		linkWork.forEach((l) => l.addEventListener("click", activeWork));
-
-		return () => {
-			linkWork.forEach((l) => l.removeEventListener("click", activeWork));
-		};
-	}, [onFilterChange]);
-
+export default function WorkFilter({ value, onFilterChange }: WorkFilterProps) {
 	return (
-		<div className="work__filters">
-			<span className="work__item">Upbeat</span>
-			<span className="work__item">Ambient</span>
-			<span className="work__item">Anxious</span>
-			<span className="work__item">Inspiring</span>
+		<div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+			{(Object.keys(moods) as FilterKey[]).map((mood) => (
+				<button
+					key={mood}
+					type="button"
+					aria-pressed={mood === value}
+					onClick={() => onFilterChange(mood)}
+					className="rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+				>
+					{mood}
+				</button>
+			))}
 		</div>
 	);
-};
-
-export default WorkFilter;
+}

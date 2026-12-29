@@ -1,0 +1,82 @@
+.deck {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 10 / 9;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.vinyl {
+	position: absolute;
+	inset: 4% auto auto 2%;
+	width: 82%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background:
+		radial-gradient(circle closest-side, transparent 98%, #080808 99%, #3e3f3c 99.45%, #121210 100%),
+		repeating-radial-gradient(circle closest-side, #0006 0, transparent 0.22%, #fff1 0.5%, #1114 0.73%),
+		radial-gradient(circle closest-side, #101011 36%, transparent 36.5% 39%, #0a0a0b 40% 40.5%, transparent 41% 51%, #111 51.5% 52.5%, transparent 53% 65%, #111 65.5% 66%, transparent 66.5% 77%, #121213 77.5% 78.5%, transparent 79% 90%, #101010 90.5% 91%, transparent 91.5% 96%, #060608 97%),
+		conic-gradient(from 22deg, #101011, #272729 7%, #101011 15%, #1e1e20 21%, #505053 26%, #38383a 29%, #696968 31%, #1a1a1c 39%, #0c0c0d 47%, #202022 58%, #101011 65%, #262628 71%, #49494a 76%, #737372 80%, #3e3e40 82%, #111 91%, #101011);
+	box-shadow: inset 1px 2px 1px #fff5, 0 2px 2px #110d0973, 0 9px 12px -5px #23180444, 0 28px 30px -16px #36240c4d;
+}
+
+.vinyl::before, .vinyl::after, .label {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	content: "";
+}
+
+.vinyl::before {
+	width: 36%;
+	background: repeating-radial-gradient(circle closest-side,#0003 0, transparent 1%, #fff1 1.2%, transparent 2.4%), conic-gradient(#101010,#363638,#111,#454546,#101010);
+	box-shadow: 0 0 1px 2px #080808, inset 0 0 0 1px #fff2;
+}
+
+.label {
+	width: 33%;
+	color: #24180f;
+	background: #f45631;
+	box-shadow: 0 0 1px 1px #000, inset 1px 2px 6px #ad290d6b, inset -2px -3px 5px #ff9879;
+	animation: spin 16s linear infinite;
+}
+
+.vinyl::after {
+	width: 3%;
+	background: radial-gradient(at 33% 25%, #fff, #c5c4bd 35%, #79786f 60%, #fdfcf4 75%);
+	box-shadow: 0 1px 1px 1px #24160b, 1px 3px 2px #0006;
+}
+
+.arm {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	filter: drop-shadow(1px 2px 1px #0006) drop-shadow(3px 9px 5px #0c0a0660);
+	transform-origin: 89.33% 20%;
+	transition: transform .65s cubic-bezier(.4,0,.2,1);
+}
+
+.switch {
+	position: absolute;
+	right: 6%;
+	bottom: 7%;
+	width: clamp(38px, 3.25vw, 52px);
+	aspect-ratio: 1;
+	display: grid;
+	place-items: center;
+	border: 1px solid var(--color-line);
+	border-radius: 50%;
+	transition: color .2s, background .2s;
+}
+
+.deck:hover .switch { color: var(--color-paper); background: var(--color-ink); }
+.deck[data-stopped=true] .label { animation-play-state: paused; }
+.deck[data-stopped=true] .arm { transform: rotate(-23deg); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (width < 48rem) {
+	.vinyl { background-size: 100% 100%, 140% 140%, 100% 100%, 100% 100%; background-position: center; }
+}

@@ -1,36 +1,40 @@
-import React, { useState, useEffect } from "react";
-import "./Typewriter.css";
+import { useEffect, useState } from "react";
 
 interface TypewriterProps {
 	text: string;
 	delay: number;
+	/** Shows all of it at once, for visitors who do not want to wait */
+	skip?: boolean;
 	onComplete?: () => void;
 }
 
-const Typewriter: React.FC<TypewriterProps> = ({ text, delay, onComplete }) => {
-	const [currentText, setCurrentText] = useState<string>("");
-	const [currentIndex, setCurrentIndex] = useState<number>(0);
+/** Types on top of its own finished text, so nothing on the page moves meanwhile. */
+const Typewriter = ({ text, delay, skip, onComplete }: TypewriterProps) => {
+	const [currentIndex, setCurrentIndex] = useState(0);
+	const typed = skip ? text.length : currentIndex;
+	const complete = typed >= text.length;
 
 	useEffect(() => {
-		const typeNextCharacter = () => {
-			if (currentIndex < text.length) {
-				setCurrentText((prevText) => prevText + text[currentIndex]);
-				setCurrentIndex((prevIndex) => prevIndex + 1);
-			} else {
-				if (onComplete) {
-					onComplete();
-				}
-			}
-		};
-
-		const timeout = setTimeout(typeNextCharacter, delay);
-
+		if (complete) {
+			onComplete?.();
+			return;
+		}
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			const timeout = setTimeout(() => setCurrentIndex(text.length));
+			return () => clearTimeout(timeout);
+		}
+		const timeout = setTimeout(() => setCurrentIndex(typed + 1), delay);
 		return () => clearTimeout(timeout);
-	}, [currentIndex, delay, onComplete, text]);
+	}, [typed, complete, delay, onComplete, text]);
 
 	return (
 		<>
-			<span className="typewriter__content">{currentText}</span>
+			<span className="sr-only">{text}</span>
+			<span aria-hidden>
+				{text.slice(0, typed)}
+				{!complete && <span className="caret" />}
+				<span className="invisible">{text.slice(typed)}</span>
+			</span>
 		</>
 	);
 };

@@ -1,30 +1,6 @@
 {
-    "Upbeat": {
-        "Danceability": 85,
-        "Energy": 92,
-        "Instrumentalness": 24,
-        "Loudness": -3.72,
-        "Valence": 88
-    },
-    "Ambient": {
-        "Danceability": 35,
-        "Energy": 23,
-        "Instrumentalness": 95,
-        "Loudness": -10.2,
-        "Valence": 12
-    },
-    "Anxious": {
-        "Danceability": 48,
-        "Energy": 75,
-        "Instrumentalness": 12,
-        "Loudness": -6.75,
-        "Valence": 32
-    },
-    "Inspiring": {
-        "Danceability": 78,
-        "Energy": 89,
-        "Instrumentalness": 5,
-        "Loudness": -3.12,
-        "Valence": 92
-    }
+	"Upbeat": { "danceability": 85, "energy": 92, "instrumentalness": 24, "loudness": 89, "valence": 88, "acousticness": 12, "tempo": 76 },
+	"Ambient": { "danceability": 35, "energy": 23, "instrumentalness": 95, "loudness": 18, "valence": 42, "acousticness": 80, "tempo": 18 },
+	"Anxious": { "danceability": 48, "energy": 75, "instrumentalness": 12, "loudness": 54, "valence": 32, "acousticness": 28, "tempo": 93 },
+	"Inspiring": { "danceability": 78, "energy": 89, "instrumentalness": 5, "loudness": 81, "valence": 92, "acousticness": 65, "tempo": 58 }
 }

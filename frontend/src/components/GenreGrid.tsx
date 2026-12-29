@@ -1,37 +1,19 @@
-interface GenreGridProps {
-	onDiagnoseSelect: (text: string) => void;
-}
+import Link from "next/link";
+import { toSlug } from "@/api";
 
-const genres = [
-	{ name: "Pop Punk" },
-	{ name: "Korean Soft Indie", className: "grid-3" },
-	{ name: "R&B" },
-	{ name: "Lo-fi" },
-	{ name: "Rap Hip-hop", className: "grid-2" },
-	{ name: "Disney Soundtracks", className: "grid-2" },
-	{ name: "EDM" },
-	{ name: "Mandopop" },
-	{ name: "Classical" },
-	{ name: "Reggaeton", className: "grid-2" },
-	{ name: "Pop Ballad" },
+export const genres = [
+	"Pop Punk", "Korean Soft Indie", "R&B", "Lo-fi", "Rap Hip-hop", "Disney Soundtracks",
+	"EDM", "Mandopop", "Classical", "Reggaeton", "Pop Ballad",
 ];
 
-const GenreGrid = ({ onDiagnoseSelect }: GenreGridProps) => {
+export default function GenreGrid({ onSelect }: { onSelect: () => void }) {
 	return (
-		<div className="container-grid">
-			{genres.map((genre, index) => (
-				<div
-					key={index}
-					className={`button-brick ${
-						genre.className ? genre.className : ""
-					}`}
-					onClick={() => onDiagnoseSelect(genre.name)}
-				>
-					<span>{genre.name}</span>
-				</div>
+		<div className="flex flex-wrap gap-2">
+			{genres.map((genre) => (
+				<Link key={genre} href={`/diagnose/${toSlug(genre)}`} onClick={onSelect} className="button-alter">
+					{genre}
+				</Link>
 			))}
 		</div>
 	);
-};
-
-export default GenreGrid;
+}

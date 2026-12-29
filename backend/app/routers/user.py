@@ -12,7 +12,7 @@ router = APIRouter(
 )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=schemas.UserOut)
 def create_user(data: schemas.User, db: Session = Depends(get_db)):
     user = models.User(**data.model_dump())
     db.add(user)

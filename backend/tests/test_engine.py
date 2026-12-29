@@ -1,58 +1,45 @@
-from src.utils.utils import (
-    get_artist,
-    search_artist,
-    get_playlist,
-    search_playlist,
-    get_recommendation
-)
-import json
+from backend.src.engine import HITS, diagnose, search
 
 
-def test_search_artist():
-    """
-    Search artist given name
-    """
-    artist = search_artist("Justin Bieber")
-    assert artist['items'][0]['name'] == "Justin Bieber"
-
-    artist = search_artist("Hà Anh Tuấn")
-    print(json.dumps(artist, indent=2))
-    assert artist['items'][0]['name'] == "Hà Anh Tuấn"
+def test_search_ignores_case_accents_and_word_order():
+    assert search("beyonce crazy")[0]["artist"] == "Beyoncé"
+    assert search("britney TOXIC")[0]["name"] == "Toxic"
+    assert search("no such song") == []
 
 
-def test_get_artist():
-    """
-    Get artist given artist id
-    """
-    artist = get_artist('1uNFoZAHBGtllmzznpCI3s')
-    print(json.dumps(artist, indent=2))
-    assert artist['name'] == "Justin Bieber"
+def test_songs_lead_to_their_own_kind():
+    song = search("in the end linkin park")[0]
+    diagnosis = diagnose([song["id"]], 2000, 2023, "elegant")
+    assert diagnosis["genre"].endswith("Alternative Metal")
+    assert [song["id"] for song in diagnosis["symptoms"]] == [song["id"]]
+    assert diagnosis["vitals"] == song["vitals"]
+
+    tracks = diagnosis["tracks"]
+    assert len({track["artist"] for track in tracks}) == 9
+    assert "In the End" not in [track["name"] for track in tracks]
+    assert "Linkin Park" not in [artist["name"] for artist in diagnosis["artists"]]
+    spare = diagnosis["playlist"]["songs"]
+    assert len(spare) == 30 and not [track for track in spare if track in tracks]
 
 
-def test_get_playlist():
-    """
-    Get playlist given url
-    """
-    playlist = get_playlist(
-        "https://open.spotify.com/playlist/2xukpbxolEK8C9HdpANzZu?si=bbe1304cc2f74b31")
-    assert playlist['type'] == 'playlist'
+def test_vitals_change_the_songs_and_the_words():
+    def visit(level):
+        return diagnose([], 2000, 2023, "roast", energy=level, valence=level)
+
+    wild, tired = visit(100), visit(0)
+    assert "restless" in wild["mood"] and "drowsy" in tired["mood"]
+    assert wild["color"] != tired["color"]
+    assert not {t["name"] for t in wild["tracks"]} & {t["name"] for t in tired["tracks"]}
 
 
-def test_search_playlist():
-    """
-    Search playlist with keyword
-    """
-    playlist = search_playlist("korean soft indie")
-    print(json.dumps(playlist, indent=2))
-    assert "korean" in playlist['name']
+def test_years_limit_the_songs_in_either_order():
+    for start, end in [(2004, 2006), (2006, 2004)]:
+        tracks = diagnose([], start, end, "gentle")["tracks"]
+        years = [HITS.set_index(["name", "artist"]).loc[(t["name"], t["artist"]), "year"] for t in tracks]
+        assert len(years) == 9 and set(years) <= {2004, 2005, 2006}
 
 
-def test_get_recommendation():
-    artist_ids = ['1uNFoZAHBGtllmzznpCI3s', '5IH6FPUwQTxPSXurCrcIov']
-    data = get_recommendation(artist_ids)
-    print(json.dumps(data, indent=2))
-
-    # Check each track data has the same structure
-    keys = data[0].keys()
-    for item in data[1:]:
-        assert item.keys() == keys
+def test_the_least_specific_visit_still_gets_an_answer():
+    diagnosis = diagnose(["unknown"], 2020, 2020, "gentle")
+    assert diagnosis["genre"].startswith("Mild") and diagnosis["mood"] == "unremarkable"
+    assert diagnosis["tracks"] and sum(diagnosis["years"].values()) == 50

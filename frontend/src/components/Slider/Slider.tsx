@@ -1,66 +1,17 @@
-import { useState, ChangeEvent, useEffect } from "react";
-import "./Slider.css";
-
 interface SliderProps {
-	min?: number;
-	max?: number;
 	name: string;
-	description: string;
-	onSliderChange: (value: number) => void;
 	value: number;
+	onSliderChange: (value: number) => void;
 }
 
-const Slider = ({
-	min = 0,
-	max = 100,
-	name,
-	description,
-	onSliderChange,
-	value,
-}: SliderProps) => {
-	const [sliderValue, setSliderValue] = useState(value);
-
-	useEffect(() => {
-		setSliderValue(value);
-	}, [value]);
-
-	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-		const newValue = parseInt(event.target.value);
-		setSliderValue(newValue);
-		onSliderChange(newValue);
-	};
-
-	const sliderPosition = ((sliderValue - min) / (max - min)) * 100;
-
+export default function Slider({ name, value, onSliderChange }: SliderProps) {
 	return (
-		<div className="slider">
-			<span className="slider__header">{name}</span>
-
-			<div className="slider__box">
-				<span className="left">{min}</span>
-				<div>
-					<input
-						type="range"
-						min={min}
-						max={max}
-						value={sliderValue}
-						className="slider__input"
-						onChange={handleChange}
-					/>
-
-					<span
-						className="slider-value"
-						style={{ left: `${sliderPosition}%` }}
-					>
-						{sliderValue}
-					</span>
-				</div>
-				<span className="right">{max}</span>
-			</div>
-
-			<p className="slider__description">{description}</p>
-		</div>
+		<label className="grid grid-cols-[8.25rem_1fr_2rem] items-center gap-2 py-2.5 text-sm sm:gap-5">
+			{name}
+			<input type="range" min={0} max={100} value={value} className="slider"
+				style={{ background: `linear-gradient(to right, var(--color-vermilion) ${value}%, var(--color-line) ${value}%) center / 100% 2px no-repeat` }}
+				onChange={(event) => onSliderChange(event.target.valueAsNumber)} />
+			<span className="text-right font-mono text-xs" aria-hidden="true">{value}</span>
+		</label>
 	);
-};
-
-export default Slider;
+}

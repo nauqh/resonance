@@ -1,18 +1,4 @@
 {
-    "builds": [
-        {
-            "src": "backend/app/main.py",
-            "use": "@vercel/python",
-            "config": {
-                "python": "3.10",
-                "minifyHandlers": false
-            }
-        }
-    ],
-    "routes": [
-        {
-            "src": "/api/(.*)",
-            "dest": "/backend/app/main.py"
-        }
-    ]
+  "framework": "fastapi",
+  "rewrites": [{ "source": "/api/:path*", "destination": "/:path*" }]
 }

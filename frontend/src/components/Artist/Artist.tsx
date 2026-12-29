@@ -1,30 +1,20 @@
-import React from "react";
+import Image from "next/image";
+import { useState } from "react";
+import { appleMusic, type Data } from "@/api";
+import Artwork from "@/components/Artwork";
 
-interface ArtistInfoProps {
-	img: string;
-	name: string;
-	content: string;
-	color: string;
-}
-
-const Artist: React.FC<ArtistInfoProps> = ({ img, name, content, color }) => {
+export default function Artist({ img, name, content }: Data["artists"][number]) {
+	const [failed, setFailed] = useState(false);
 	return (
-		<div className="container-flex">
-			<img src={img} width="200px" style={{ borderRadius: "0.5rem" }} />
-			<p style={{ maxWidth: "450px", fontWeight: 400 }}>
-				<span
-					style={{
-						fontSize: "1.5rem",
-						color: color,
-						fontWeight: 700,
-					}}
-				>
-					{name}
-				</span>{" "}
-				{content}
+		<article className="flex items-start gap-5">
+			<div className="aspect-square w-16 shrink-0 overflow-hidden rounded-full sm:w-28">
+				{img && !failed ? (
+					<Image src={img} alt="" width={130} height={130} unoptimized onError={() => setFailed(true)} className="size-full object-cover grayscale" />
+				) : <Artwork name={name} />}
+			</div>
+			<p className="max-w-prose leading-relaxed text-muted">
+				<a href={appleMusic(name)} target="_blank" rel="noreferrer" className="text-link font-bold text-ink">{name}</a> {content}
 			</p>
-		</div>
+		</article>
 	);
-};
-
-export default Artist;
+}

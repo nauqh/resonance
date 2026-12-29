@@ -1,0 +1,31 @@
+[project]
+name = "resonance"
+version = "2.0.0"
+description = "Music taste analysis and recommendation system"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.170.2",
+    "langchain-openai>=1.8.11",
+    "numpy>=2.6.0",
+    "openai>=3.76.1",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "sqlalchemy>=2.1.10",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.fastapi]
+entrypoint = "backend.app.main:app"
+
+[tool.vercel]
+entrypoint = "backend.app.main:app"
+
+[tool.pytest]
+testpaths = ["backend/tests"]
+pythonpath = ["."]

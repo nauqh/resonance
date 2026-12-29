@@ -1,70 +1,42 @@
 from langchain_openai import ChatOpenAI
-from langchain.prompts.chat import ChatPromptTemplate
-from langchain.output_parsers import StructuredOutputParser, ResponseSchema
-from dotenv import load_dotenv
-import os
+from pydantic import BaseModel, Field
 
-load_dotenv()
+MODEL = "gpt-6-luna"
 
+MANNERS = {
+    "gentle": "Be kind and reassuring.",
+    "elegant": "Be light, elegant and dryly witty.",
+    "roast": "Roast the taste without mercy, but never the person.",
+}
 
-class LLM():
-    def __init__(self, key) -> None:
-        self.llm = ChatOpenAI(
-            openai_api_key=key, model="gpt-3.5-turbo-0125")
-
-    def __get_parser(self):
-        schema = [
-            ResponseSchema(
-                name='genre', description="The name of the genre"),
-            ResponseSchema(
-                name='mood', description="List of three adjectives that describe the mood of the genre"),
-            ResponseSchema(
-                name='color', description="The hex color code for a color that matches the mood"),
-            ResponseSchema(
-                name='characteristics', description="List of two paragraphs"),
-            ResponseSchema(
-                name='artists', description="List of two artist names"),
-            ResponseSchema(
-                name='content', description="List of two description of these artists music style ")]
-        return StructuredOutputParser.from_response_schemas(schema)
-
-    def __get_context(self):
-        context = """You are a music recommendation system that analyzes user music taste and 
-                recommend artists and songs that align with their genre. You will be provided 
-                with a genre name or a description of a kind of music, and your task are:
-                    - Define the genre name of the provided description 
-                    - Generate three adjectives that describe the mood of the genre
-                    - Generate the hex color code for a color that matches the mood
-                    - Generate 2 short paragraphs (total 100 words) that describe the characteristics of the genre. The first paragraph will begins with the phrase "Your music taste leans a bit towards <genre>"
-                    or similar.
-                    - Give the names of 2 trending artists for the genre
-                    - Give a short description of these artists music style. Each paragraph has to
-                    start with "is" as it referred to the artist name.
-                Write your output in json format with sample response:
-                    genre: 'Indie Folk'
-                    mood: 'uplifting - harmonious - lyrical'
-                    color: '#1a237e'
-                    characteristics: [
-                            "Your music taste leans a bit towards Indie Folk, characterized by its melodic simplicity and heartfelt lyrics. Typical representation of this taste encompass acoustic instruments like guitars, banjos, and harmonicas, often accompanied by soft, emotive vocals.",
-                            "This genre tends to strike a balance between melancholic and uplifting tones, offering a mix of introspective, soul-searching ballads and cheerful, foot-tapping tunes. The tempo is generally moderate, allowing for a comfortable sway between introspection and celebration. Indie Folk resonates with a raw, organic quality, inviting listeners to connect with its unfiltered emotions."]
-                    artists: ['Imagine Dragons, Charlie Puth]
-                    content:[
-                        "is known for their energetic and anthemic sound, characterized by powerful vocals, dynamic instrumentals, a fusion of rock, pop, and electronic elements. Their music often features catchy melodies, impactful choruses, and introspective lyrics, creating distinctive and widely appealing sonic signature.",
-                        "is renowned for his emotive voice and romantic ballads, often accompanied by lush acoustic instrumentation. His music is deeply rooted in Vietnamese culture, yet it has a modern flair that makes it accessible to a wider audience, both locally and internationally."
-                    ]
-                """
-        return context
-
-    def analyze(self, genre: str):
-        prompt = ChatPromptTemplate.from_messages([("system"), self.__get_context(),
-                                                   ("human"), "{genre}"])
-
-        chain = prompt | self.llm
-        result = chain.invoke({'genre': genre})
-
-        return self.__get_parser().parse(result.content)
+CONTEXT = """You are the doctor at Musicotherapy, a satirical clinic for awful music taste.
+A patient tells you what they listen to. Diagnose the taste and prescribe songs they are likely
+to enjoy. Only prescribe real, released songs, and none that the patient already mentioned.
+Write in English, in the second person, without emoji. {manner}"""
 
 
-if __name__ == "__main__":
-    x = LLM(os.environ['API_KEY']).analyze("Korean Pop Indie")
-    print(x)
+class Artist(BaseModel):
+    name: str
+    content: str = Field(description='Their style in two sentences that continue the name, so they start with "is"')
+
+
+class Song(BaseModel):
+    name: str
+    artist: str
+
+
+class Writeup(BaseModel):
+    genre: str = Field(description="The genre that fits the description best, in at most four words")
+    mood: str = Field(description="Three adjectives, written like: uplifting - harmonious - lyrical")
+    color: str = Field(description="A color that matches the mood, as hex code", pattern="^#[0-9a-fA-F]{6}$")
+    characteristics: list[str] = Field(min_length=2, max_length=2, description="Two paragraphs of about 50 words each")
+    artists: list[Artist] = Field(min_length=2, max_length=2, description="Two artists who represent the genre")
+    tracks: list[Song] = Field(min_length=21, max_length=21, description="Nine songs by nine different artists, then 12 more in the same style")
+
+
+def write(key: str, tone: str, description: str) -> Writeup:
+    model = ChatOpenAI(api_key=key, model=MODEL, reasoning_effort="low", timeout=60, max_retries=1)
+    return model.with_structured_output(Writeup).invoke([
+        ("system", CONTEXT.format(manner=MANNERS[tone])),
+        ("human", description),
+    ])

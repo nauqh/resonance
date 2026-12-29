@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+	--color-ink: #211f1b;
+	--color-paper: #f7f5ee;
+	--color-vermilion: #cb371e;
+	--color-muted: #655f55;
+	--color-line: #25201630;
+	--animate-appear: appear 0.45s ease-out both;
+	@keyframes appear {
+		from { opacity: 0; transform: translateY(6px); }
+	}
+}
+
+@theme inline {
+	--font-sans: var(--font-dm), Arial, sans-serif;
+	--font-display: var(--font-instrument), Georgia, serif;
+}
+
+@layer base {
+	button:not(:disabled), summary, select { cursor: pointer; }
+	:focus-visible { outline: 2px solid var(--color-vermilion); outline-offset: 4px; }
+	::selection { background: #ffb29a; color: var(--color-ink); }
+	html:has(dialog[open]) { overflow: hidden; }
+	dialog::backdrop { background: #231f1a70; backdrop-filter: blur(5px); }
+	@media (prefers-reduced-motion: reduce) {
+		*, ::before, ::after {
+			animation: none !important;
+			transition: none !important;
+		}
+	}
+}
+
+@utility shell {
+	width: min(88%, 1380px);
+	margin-inline: auto;
+	@media (width < 48rem) { width: 90%; }
+}
+
+@utility label {
+	@apply font-mono text-[0.7rem] leading-normal tracking-[0.115em] uppercase;
+}
+
+@utility display {
+	@apply font-display font-normal leading-[0.97] tracking-[-0.04em];
+}
+
+@utility button {
+	@apply inline-flex min-h-13 items-center justify-center gap-6 rounded-full bg-ink px-7 py-3 font-medium text-paper transition-colors hover:bg-vermilion disabled:cursor-wait disabled:opacity-60;
+}
+
+@utility button-alter {
+	@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink/40 px-5 py-2 text-sm font-medium transition-colors hover:border-ink hover:bg-ink hover:text-paper;
+}
+
+@utility text-link {
+	@apply font-medium underline decoration-ink/35 underline-offset-4 transition-colors hover:text-vermilion hover:decoration-current;
+}
+
+@utility caret {
+	@apply inline-block w-0 align-baseline;
+	&::before {
+		@apply ml-[0.06em] block h-[0.76em] w-[0.04em] translate-y-[0.06em] bg-current;
+		content: "";
+	}
+}
+
+@utility slider {
+	@apply h-5 w-full cursor-pointer appearance-none bg-transparent accent-vermilion;
+	&::-webkit-slider-thumb {
+		@apply size-3.5 appearance-none rounded-full border-2 border-paper bg-ink ring-1 ring-ink;
+	}
+	&::-moz-range-thumb {
+		@apply box-border size-3.5 rounded-full border-2 border-paper bg-ink ring-1 ring-ink;
+	}
+}

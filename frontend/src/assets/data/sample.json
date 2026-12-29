@@ -4,7 +4,7 @@
         "mood": "eclectic - soothing - vibrant",
         "color": "#9395D3",
         "characteristics": [
-            "Your music taste may leans a bit towards Korean Indie Pop, which is known for its diverse mix of styles and influences. This genre often features a blend of traditional Korean musical elements with modern pop sensibilities, creating a sound that's both familiar and fresh.",
+            "Your music taste leans a bit towards Korean Indie Pop, which is known for its diverse mix of styles and influences. This genre often features a blend of traditional Korean musical elements with modern pop sensibilities, creating a sound that's both familiar and fresh.",
             "Korean Indie Pop is characterized by its use of electronic beats, smooth vocals, and catchy hooks. Artists in this genre are not afraid to experiment with different sounds and textures, often resulting in music that is highly expressive and emotionally resonant."
         ],
         "artists": [
@@ -56,7 +56,7 @@
                 "id": "6WgChN2kqQpNSsIXgu6oAX",
                 "name": "Your Regards",
                 "artist": "Ha Yea Song",
-                "duration": "3:60"
+                "duration": "4:00"
             },
             {
                 "id": "7GLn0324YKGYxbYN7GH8Ip",
@@ -919,7 +919,7 @@
             "uri": "spotify:playlist:7yubzVn0vRMHIURJYtJD0M"
         }
     },
-    "Raggaeton": {
+    "Reggaeton": {
         "genre": "Latin Trap/Reggaeton",
         "mood": "vibrant - sensual - energetic",
         "color": "#E65100",
